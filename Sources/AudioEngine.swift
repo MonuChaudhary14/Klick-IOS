@@ -6,7 +6,7 @@ public final class AudioEngine: @unchecked Sendable {
 
     private let engine = AVAudioEngine()
     private let keyboardMixer = AVAudioMixerNode()
-    private let eq = AVAudioUnitEQ(numberOfBands: 2)
+    private let eq = AVAudioUnitEQ(numberOfBands: 3)
     private let poolSize = 24
     private var playerPool: [AVAudioPlayerNode] = []
     private var poolIndex = 0
@@ -56,18 +56,25 @@ public final class AudioEngine: @unchecked Sendable {
             playerPool.append(player)
         }
 
-        // Setup EQ bands
-        // Band 0: Low Shelf at 240Hz (Controls Thock depth)
+        // Setup 3-band EQ
+        // Band 0: Low Shelf at 240Hz (Thock / Bass)
         let band0 = eq.bands[0]
         band0.filterType = .lowShelf
         band0.frequency = 240.0
         band0.bypass = false
 
-        // Band 1: High Shelf at 3800Hz (Controls Clack/Crisp presence)
+        // Band 1: Parametric at 1200Hz (Body / Mid)
         let band1 = eq.bands[1]
-        band1.filterType = .highShelf
-        band1.frequency = 3800.0
+        band1.filterType = .parametric
+        band1.frequency = 1200.0
+        band1.bandwidth = 1.2
         band1.bypass = false
+
+        // Band 2: High Shelf at 3800Hz (Clack / Crisp)
+        let band2 = eq.bands[2]
+        band2.filterType = .highShelf
+        band2.frequency = 3800.0
+        band2.bypass = false
 
         // Route: Players -> keyboardMixer -> EQ -> mainMixerNode
         engine.connect(keyboardMixer, to: eq, format: stereoFormat)
@@ -166,17 +173,8 @@ public final class AudioEngine: @unchecked Sendable {
         engine.mainMixerNode.outputVolume = 1.0
         keyboardMixer.outputVolume = effectiveVolume * 2.2
 
-        // Apply Tone EQ
-        let x = config.toneX
-        let y = config.toneY
-
-        // Low Shelf: Boost on Thock (-X) and Warm (-Y)
-        let lowGain = (-x * 6.5) + (-y * 4.0)
-        eq.bands[0].gain = max(-10.0, min(10.0, lowGain))
-
-        // High Shelf: Boost on Clack (+X) and Bright (+Y)
-        let highGain = (x * 6.5) + (y * 5.0)
-        eq.bands[1].gain = max(-10.0, min(10.0, highGain))
+        // Apply 3-band EQ
+        setLiveEQ(bass: config.toneBass, mid: config.toneMid, treble: config.toneTreble)
     }
 
     public func setLiveVolume(_ volume: Float) {
@@ -191,13 +189,20 @@ public final class AudioEngine: @unchecked Sendable {
         config.volume = max(0.0, min(1.0, volume))
     }
 
-    public func setTone(x: Float, y: Float) {
-        config.toneX = max(-1.0, min(1.0, x))
-        config.toneY = max(-1.0, min(1.0, y))
-        let lowGain = (-config.toneX * 6.5) + (-config.toneY * 4.0)
-        eq.bands[0].gain = max(-10.0, min(10.0, lowGain))
-        let highGain = (config.toneX * 6.5) + (config.toneY * 5.0)
-        eq.bands[1].gain = max(-10.0, min(10.0, highGain))
+    public func setLiveEQ(bass: Float, mid: Float, treble: Float) {
+        eq.bands[0].gain = max(-10.0, min(10.0, bass))
+        eq.bands[1].gain = max(-10.0, min(10.0, mid))
+        eq.bands[2].gain = max(-10.0, min(10.0, treble))
+    }
+
+    public func setEQ(bass: Float, mid: Float, treble: Float) {
+        let b = max(-10.0, min(10.0, bass))
+        let m = max(-10.0, min(10.0, mid))
+        let tr = max(-10.0, min(10.0, treble))
+        config.toneBass = b
+        config.toneMid = m
+        config.toneTreble = tr
+        setLiveEQ(bass: b, mid: m, treble: tr)
     }
 
     public func toggleSound() {

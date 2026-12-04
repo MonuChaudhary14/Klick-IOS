@@ -26,17 +26,24 @@ public final class ConfigManager: ObservableObject, @unchecked Sendable {
             scheduleJsonSave()
         }
     }
-    @Published public var toneX: Float = 0.0 {
+    @Published public var toneBass: Float = 0.0 {
         didSet {
             guard !isLoading else { return }
-            defaults.set(toneX, forKey: "klick.toneX")
+            defaults.set(toneBass, forKey: "klick.toneBass")
             scheduleJsonSave()
         }
     }
-    @Published public var toneY: Float = 0.0 {
+    @Published public var toneMid: Float = 0.0 {
         didSet {
             guard !isLoading else { return }
-            defaults.set(toneY, forKey: "klick.toneY")
+            defaults.set(toneMid, forKey: "klick.toneMid")
+            scheduleJsonSave()
+        }
+    }
+    @Published public var toneTreble: Float = 0.0 {
+        didSet {
+            guard !isLoading else { return }
+            defaults.set(toneTreble, forKey: "klick.toneTreble")
             scheduleJsonSave()
         }
     }
@@ -110,11 +117,14 @@ public final class ConfigManager: ObservableObject, @unchecked Sendable {
         if let v = defaults.object(forKey: "klick.volume") as? NSNumber {
             volume = max(0.0, min(1.0, v.floatValue))
         }
-        if let x = defaults.object(forKey: "klick.toneX") as? NSNumber {
-            toneX = max(-1.0, min(1.0, x.floatValue))
+        if let b = defaults.object(forKey: "klick.toneBass") as? NSNumber {
+            toneBass = max(-10.0, min(10.0, b.floatValue))
         }
-        if let y = defaults.object(forKey: "klick.toneY") as? NSNumber {
-            toneY = max(-1.0, min(1.0, y.floatValue))
+        if let m = defaults.object(forKey: "klick.toneMid") as? NSNumber {
+            toneMid = max(-10.0, min(10.0, m.floatValue))
+        }
+        if let tr = defaults.object(forKey: "klick.toneTreble") as? NSNumber {
+            toneTreble = max(-10.0, min(10.0, tr.floatValue))
         }
         if let s = defaults.object(forKey: "klick.isSoundOn") as? Bool {
             isSoundOn = s
@@ -140,8 +150,9 @@ public final class ConfigManager: ObservableObject, @unchecked Sendable {
            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             if let p = json["profileId"] as? String { profileId = p }
             if let v = json["volume"] as? NSNumber { volume = max(0.0, min(1.0, v.floatValue)) }
-            if let x = json["toneX"] as? NSNumber { toneX = max(-1.0, min(1.0, x.floatValue)) }
-            if let y = json["toneY"] as? NSNumber { toneY = max(-1.0, min(1.0, y.floatValue)) }
+            if let b = json["toneBass"] as? NSNumber { toneBass = max(-10.0, min(10.0, b.floatValue)) }
+            if let m = json["toneMid"] as? NSNumber { toneMid = max(-10.0, min(10.0, m.floatValue)) }
+            if let tr = json["toneTreble"] as? NSNumber { toneTreble = max(-10.0, min(10.0, tr.floatValue)) }
             if let s = json["isSoundOn"] as? Bool { isSoundOn = s }
             if let sp = json["isSpatialEnabled"] as? Bool { isSpatialEnabled = sp }
             if let k = json["isKeyUpEnabled"] as? Bool { isKeyUpEnabled = k }
@@ -156,8 +167,9 @@ public final class ConfigManager: ObservableObject, @unchecked Sendable {
         // Save to UserDefaults
         defaults.set(profileId, forKey: "klick.profileId")
         defaults.set(volume, forKey: "klick.volume")
-        defaults.set(toneX, forKey: "klick.toneX")
-        defaults.set(toneY, forKey: "klick.toneY")
+        defaults.set(toneBass, forKey: "klick.toneBass")
+        defaults.set(toneMid, forKey: "klick.toneMid")
+        defaults.set(toneTreble, forKey: "klick.toneTreble")
         defaults.set(isSoundOn, forKey: "klick.isSoundOn")
         defaults.set(isSpatialEnabled, forKey: "klick.isSpatialEnabled")
         defaults.set(isKeyUpEnabled, forKey: "klick.isKeyUpEnabled")
@@ -169,8 +181,9 @@ public final class ConfigManager: ObservableObject, @unchecked Sendable {
         let dict: [String: Any?] = [
             "profileId": profileId,
             "volume": volume,
-            "toneX": toneX,
-            "toneY": toneY,
+            "toneBass": toneBass,
+            "toneMid": toneMid,
+            "toneTreble": toneTreble,
             "isSoundOn": isSoundOn,
             "isSpatialEnabled": isSpatialEnabled,
             "isKeyUpEnabled": isKeyUpEnabled,

@@ -178,126 +178,60 @@ public struct MechanicalKeycapView: View {
     }
 }
 
-// MARK: - 2D Tone Pad Component
-public struct TonePadView: View {
-    @Binding var toneX: Float
-    @Binding var toneY: Float
-    var onToneChange: ((Float, Float) -> Void)?
+// MARK: - 3-Band Tone EQ Slider
+private struct ToneBandSlider: View {
+    let title: String
+    let subtitle: String
+    let value: Float
+    let onLiveChange: (Float) -> Void
+    let onCommit: (Float) -> Void
 
-    public var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-            let padInset: CGFloat = 16.0
+    @State private var draft: Double = 0.0
 
-            let cx = padInset + (w - padInset * 2) * CGFloat((toneX + 1.0) / 2.0)
-            let cy = padInset + (h - padInset * 2) * CGFloat((1.0 - (toneY + 1.0) / 2.0))
+    private var formattedDb: String {
+        let rounded = (draft * 2).rounded() / 2
+        if abs(rounded) < 0.05 { return "0.0 dB" }
+        return String(format: "%+.1f dB", rounded)
+    }
 
-            ZStack {
-                // Background Well
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(KlickPalette.plumDark)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16)
-                            .stroke(KlickPalette.border, lineWidth: 1)
-                    )
-
-                // Particle Dot Matrix
-                Canvas { context, size in
-                    let cols = 15
-                    let rows = 9
-                    let colStep = (size.width - padInset * 2) / CGFloat(cols - 1)
-                    let rowStep = (size.height - padInset * 2) / CGFloat(rows - 1)
-
-                    for c in 0..<cols {
-                        for r in 0..<rows {
-                            let dx = padInset + CGFloat(c) * colStep
-                            let dy = padInset + CGFloat(r) * rowStep
-                            let distSq = (dx - cx) * (dx - cx) + (dy - cy) * (dy - cy)
-                            let a = exp(-Double(distSq) / 2600.0)
-
-                            let dotRadius: CGFloat = 1.2 + CGFloat(a) * 1.8
-                            let opacity = 0.16 + a * 0.75
-                            let rect = CGRect(
-                                x: dx - dotRadius,
-                                y: dy - dotRadius,
-                                width: dotRadius * 2,
-                                height: dotRadius * 2
-                            )
-                            context.fill(
-                                Path(ellipseIn: rect),
-                                with: .color(KlickPalette.lilac.opacity(opacity))
-                            )
-                        }
-                    }
-
-                    // Crosshair Lines
-                    var hLine = Path()
-                    hLine.move(to: CGPoint(x: padInset, y: cy))
-                    hLine.addLine(to: CGPoint(x: size.width - padInset, y: cy))
-                    context.stroke(hLine, with: .color(KlickPalette.lime.opacity(0.35)), lineWidth: 1)
-
-                    var vLine = Path()
-                    vLine.move(to: CGPoint(x: cx, y: padInset))
-                    vLine.addLine(to: CGPoint(x: cx, y: size.height - padInset))
-                    context.stroke(vLine, with: .color(KlickPalette.lime.opacity(0.35)), lineWidth: 1)
-                }
-
-                // 4 Directional Labels
-                VStack {
-                    Text("Bright")
-                        .font(.system(size: 9.5, weight: .bold))
-                        .foregroundColor(KlickPalette.lilac.opacity(0.65))
-                        .padding(.horizontal, 3)
-                        .background(KlickPalette.plumDark.cornerRadius(3))
-                        .padding(.top, 4)
-                    Spacer()
-                    Text("Warm")
-                        .font(.system(size: 9.5, weight: .bold))
-                        .foregroundColor(KlickPalette.lilac.opacity(0.65))
-                        .padding(.horizontal, 3)
-                        .background(KlickPalette.plumDark.cornerRadius(3))
-                        .padding(.bottom, 4)
-                }
-
-                HStack {
-                    Text("Thock")
-                        .font(.system(size: 9.5, weight: .bold))
-                        .foregroundColor(KlickPalette.lilac.opacity(0.65))
-                        .padding(.horizontal, 3)
-                        .background(KlickPalette.plumDark.cornerRadius(3))
-                        .padding(.leading, 6)
-                    Spacer()
-                    Text("Clack")
-                        .font(.system(size: 9.5, weight: .bold))
-                        .foregroundColor(KlickPalette.lilac.opacity(0.65))
-                        .padding(.horizontal, 3)
-                        .background(KlickPalette.plumDark.cornerRadius(3))
-                        .padding(.trailing, 6)
-                }
-
-                // Center Handle
-                ZStack {
-                    Circle()
-                        .fill(KlickPalette.lime)
-                        .frame(width: 20, height: 20)
-                    Circle()
-                        .fill(KlickPalette.plum)
-                        .frame(width: 6, height: 6)
-                }
-                .position(x: cx, y: cy)
+    var body: some View {
+        VStack(spacing: 2) {
+            HStack(spacing: 4) {
+                Text(title)
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundColor(KlickPalette.milk.opacity(0.9))
+                Text(subtitle)
+                    .font(.system(size: 9.5))
+                    .foregroundColor(KlickPalette.lilac.opacity(0.55))
+                Spacer()
+                Text(formattedDb)
+                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .foregroundColor(KlickPalette.lime)
             }
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { val in
-                        let nx = Float(max(-1.0, min(1.0, ((val.location.x - padInset) / (w - padInset * 2)) * 2.0 - 1.0)))
-                        let ny = Float(max(-1.0, min(1.0, 1.0 - ((val.location.y - padInset) / (h - padInset * 2)) * 2.0)))
-                        toneX = nx
-                        toneY = ny
-                        onToneChange?(nx, ny)
+
+            Slider(
+                value: $draft,
+                in: -10.0...10.0,
+                step: 0.5,
+                onEditingChanged: { isEditing in
+                    if !isEditing {
+                        onCommit(Float(draft))
+                        AudioEngine.shared.playSample()
                     }
+                }
             )
+            .accentColor(KlickPalette.lime)
+            .onChange(of: draft) { newVal in
+                onLiveChange(Float(newVal))
+            }
+        }
+        .onAppear {
+            draft = Double(value)
+        }
+        .onChange(of: value) { newVal in
+            if abs(Float(draft) - newVal) > 0.05 {
+                draft = Double(newVal)
+            }
         }
     }
 }
@@ -536,25 +470,6 @@ public struct DesignerControlView: View {
 
             Spacer()
 
-            // Active Switch Pill
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(Color(hex: currentProfile.color))
-                    .frame(width: 8, height: 8)
-
-                Text(currentProfile.name)
-                    .font(.system(size: 11.5, weight: .bold))
-                    .foregroundColor(KlickPalette.milk)
-
-                Text("· \(currentProfile.feel.capitalized)")
-                    .font(.system(size: 10.5, weight: .medium))
-                    .foregroundColor(KlickPalette.lilac.opacity(0.7))
-            }
-            .padding(.horizontal, 11)
-            .frame(height: 28)
-            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(KlickPalette.plumInput))
-            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(KlickPalette.border, lineWidth: 1))
-
             // Colour theme picker
             ThemePickerButton(showPicker: $showThemePicker)
 
@@ -596,19 +511,19 @@ public struct DesignerControlView: View {
                     .textFieldStyle(.plain)
                     .font(.system(size: 11))
                     .foregroundColor(KlickPalette.milk)
-                    .frame(width: 72)
+                    .frame(maxWidth: .infinity)
 
-                if !searchQuery.isEmpty {
-                    Button(action: { searchQuery = "" }) {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 10))
-                            .foregroundColor(KlickPalette.lilac.opacity(0.5))
-                    }
-                    .buttonStyle(.plain)
+                Button(action: { searchQuery = "" }) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 10))
+                        .foregroundColor(KlickPalette.lilac.opacity(0.5))
                 }
+                .buttonStyle(.plain)
+                .opacity(searchQuery.isEmpty ? 0 : 1)
+                .disabled(searchQuery.isEmpty)
             }
             .padding(.horizontal, 9)
-            .frame(height: 30)
+            .frame(width: 112, height: 30)
             .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(KlickPalette.plumDark))
             .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(KlickPalette.border, lineWidth: 1))
         }
@@ -718,16 +633,6 @@ public struct DesignerControlView: View {
 
                 Spacer()
             }
-
-            // Audible Sample Button
-            Button(action: {
-                AudioEngine.shared.playSample()
-            }) {
-                Label("Play Sample", systemImage: "play.fill")
-                    .labelStyle(.titleAndIcon)
-            }
-            .buttonStyle(KlickButtonStyle(.primary, size: .large, fullWidth: true))
-            .focusable(false)
         }
         .padding(12)
         .background(KlickPalette.plumPlate)
@@ -735,7 +640,7 @@ public struct DesignerControlView: View {
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(KlickPalette.border, lineWidth: 1))
     }
 
-    // MARK: - Right Column: Tone Pad & Volume
+    // MARK: - Right Column: 3-Band EQ & Volume
     private var toneSectionCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
@@ -743,29 +648,47 @@ public struct DesignerControlView: View {
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
                     .foregroundColor(KlickPalette.lilac.opacity(0.8))
                 Spacer()
-                Text("Thock vs Clack")
+                Text("3-Band EQ")
                     .font(.system(size: 9.5))
                     .foregroundColor(KlickPalette.lilac.opacity(0.5))
             }
 
-            TonePadView(
-                toneX: Binding(get: { config.toneX }, set: { config.toneX = $0 }),
-                toneY: Binding(get: { config.toneY }, set: { config.toneY = $0 }),
-                onToneChange: { x, y in
-                    AudioEngine.shared.setTone(x: x, y: y)
-                }
-            )
-            .frame(height: 110)
+            VStack(spacing: 6) {
+                ToneBandSlider(
+                    title: "Thock",
+                    subtitle: "240 Hz",
+                    value: config.toneBass,
+                    onLiveChange: { AudioEngine.shared.setLiveEQ(bass: $0, mid: config.toneMid, treble: config.toneTreble) },
+                    onCommit: { AudioEngine.shared.setEQ(bass: $0, mid: config.toneMid, treble: config.toneTreble) }
+                )
+                ToneBandSlider(
+                    title: "Body",
+                    subtitle: "1.2 kHz",
+                    value: config.toneMid,
+                    onLiveChange: { AudioEngine.shared.setLiveEQ(bass: config.toneBass, mid: $0, treble: config.toneTreble) },
+                    onCommit: { AudioEngine.shared.setEQ(bass: config.toneBass, mid: $0, treble: config.toneTreble) }
+                )
+                ToneBandSlider(
+                    title: "Clack",
+                    subtitle: "3.8 kHz",
+                    value: config.toneTreble,
+                    onLiveChange: { AudioEngine.shared.setLiveEQ(bass: config.toneBass, mid: config.toneMid, treble: $0) },
+                    onCommit: { AudioEngine.shared.setEQ(bass: config.toneBass, mid: config.toneMid, treble: $0) }
+                )
+            }
+            .padding(.vertical, 2)
 
-            // Preset Buttons (none is highlighted when the pad is somewhere custom)
+            // Preset Buttons (none is highlighted when EQ is customized)
             KlickSegmented(
                 Self.tonePresets.map { (id: $0.label, label: $0.label) },
                 selection: Self.tonePresets.first {
-                    abs(config.toneX - $0.x) < 0.05 && abs(config.toneY - $0.y) < 0.05
+                    abs(config.toneBass - $0.bass) < 0.25 &&
+                    abs(config.toneMid - $0.mid) < 0.25 &&
+                    abs(config.toneTreble - $0.treble) < 0.25
                 }?.label
             ) { label in
                 guard let preset = Self.tonePresets.first(where: { $0.label == label }) else { return }
-                AudioEngine.shared.setTone(x: preset.x, y: preset.y)
+                AudioEngine.shared.setEQ(bass: preset.bass, mid: preset.mid, treble: preset.treble)
                 AudioEngine.shared.playSample()
             }
 
@@ -778,9 +701,12 @@ public struct DesignerControlView: View {
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(KlickPalette.border, lineWidth: 1))
     }
 
-    private static let tonePresets: [(label: String, x: Float, y: Float)] = [
-        ("Thock", -0.85, -0.30), ("Creamy", -0.40, -0.70), ("Natural", 0.0, 0.0),
-        ("Poppy", 0.35, 0.50), ("Clack", 0.85, 0.80),
+    private static let tonePresets: [(label: String, bass: Float, mid: Float, treble: Float)] = [
+        ("Deep", 7.5, 1.5, -5.0),
+        ("Warm", 4.5, 3.0, -3.5),
+        ("Flat", 0.0, 0.0, 0.0),
+        ("Crisp", -2.0, 2.5, 4.5),
+        ("Bright", -4.5, 1.0, 8.0),
     ]
 
     // MARK: - Right Column: Feature Toggles

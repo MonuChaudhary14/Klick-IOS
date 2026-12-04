@@ -61,8 +61,9 @@ public struct KeyInfo: Sendable {
 public struct AppConfig: Sendable {
     public var profileId: String = "creme"
     public var volume: Float = 1.0
-    public var toneX: Float = 0.0 // Thock (-1) to Clack (+1)
-    public var toneY: Float = 0.0 // Warm (-1) to Bright (+1)
+    public var toneBass: Float = 0.0   // Low Shelf 240 Hz (-10 to +10 dB)
+    public var toneMid: Float = 0.0    // Mid Parametric 1.2 kHz (-10 to +10 dB)
+    public var toneTreble: Float = 0.0 // High Shelf 3.8 kHz (-10 to +10 dB)
     public var isSoundOn: Bool = true
     public var isSpatialEnabled: Bool = true
     public var isKeyUpEnabled: Bool = true
