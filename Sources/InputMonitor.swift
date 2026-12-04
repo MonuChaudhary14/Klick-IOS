@@ -40,13 +40,12 @@ public final class InputMonitor: ObservableObject, @unchecked Sendable {
     }
 
     public func openSystemAccessibilitySettings() {
-        requestAccessibility()
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)
         }
     }
 
-    public func start() {
+    public func start(prompt: Bool = false) {
         // If event tap is already active, ensure status is trusted and return
         if self.eventTap != nil {
             DispatchQueue.main.async {
@@ -56,7 +55,10 @@ public final class InputMonitor: ObservableObject, @unchecked Sendable {
         }
 
         if !checkAccessibility() {
-            requestAccessibility()
+            if prompt {
+                requestAccessibility()
+            }
+            return
         }
 
         // Only listen for physical keyboard events (Key Down & Key Up)
@@ -118,8 +120,14 @@ public final class InputMonitor: ObservableObject, @unchecked Sendable {
                 if self.eventTap == nil {
                     let trusted = AXIsProcessTrustedWithOptions(nil)
                     if trusted {
+                        let wasUntrusted = !self.isAccessibilityTrusted
                         print("InputMonitor: Accessibility granted in System Settings! Initializing tap...")
-                        self.start()
+                        self.start(prompt: false)
+                        if wasUntrusted {
+                            Task { @MainActor in
+                                MenuBarController.shared?.openMainWindow()
+                            }
+                        }
                     }
                 } else {
                     if !self.isAccessibilityTrusted {

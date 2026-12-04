@@ -9,6 +9,7 @@ public final class MenuBarController: NSObject, NSWindowDelegate {
     private var statusItem: NSStatusItem!
     private var mainWindow: NSWindow?
     private var cancellables = Set<AnyCancellable>()
+    private var hasPromptedAccessibility = false
 
     public override init() {
         super.init()
@@ -79,6 +80,12 @@ public final class MenuBarController: NSObject, NSWindowDelegate {
             NSApp.activate(ignoringOtherApps: true)
         } else {
             setupMainWindow()
+            mainWindow?.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        if !InputMonitor.shared.checkAccessibility() && !hasPromptedAccessibility {
+            hasPromptedAccessibility = true
+            InputMonitor.shared.requestAccessibility()
         }
     }
 

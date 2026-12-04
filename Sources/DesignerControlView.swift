@@ -475,9 +475,8 @@ public struct DesignerControlView: View {
             .focusable(false)
 
             Button(action: {
-                _ = InputMonitor.shared.checkAccessibility()
-                if !InputMonitor.shared.isAccessibilityTrusted {
-                    InputMonitor.shared.start()
+                if InputMonitor.shared.checkAccessibility() {
+                    InputMonitor.shared.start(prompt: false)
                 }
             }) {
                 Text("Verify")

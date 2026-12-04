@@ -44,12 +44,12 @@ case "$1" in
     fi
     ;;
   list)
-    echo "Available switches (48):"
-    echo "Signature: creme, holythock, onyx, tealwave, cashmere, marbleclack, boxthunder, model87, dome45, blueleaf, officeblue, brownbump"
-    echo "Linear: pudding, marble, raindrop, graphite, velvet, porcelain, nougat, obsidian, jade, silk, glacier, moss, sonata"
-    echo "Tactile: walnut, bubble, biscuit, boulder, panther, truffle, kumo, ember"
-    echo "Clicky: firefly, switchblade, telegraph, typist, ratchet, beamline, canary, dynamo"
-    echo "Playful: arcade, pond, pixel, marimba, bubblewrap, raygun, kalimba"
+    echo "Available switches (54):"
+    echo "Signature: creme, holythock, onyx, tealwave, cashmere, marbleclack, boxthunder, model87, dome45, blueleaf, officeblue, brownbump, lofi"
+    echo "Linear: pudding, marble, raindrop, graphite, velvet, porcelain, nougat, obsidian, jade, silk, glacier, moss, sonata, matcha"
+    echo "Tactile: walnut, bubble, biscuit, boulder, panther, truffle, kumo, ember, amber"
+    echo "Clicky: firefly, switchblade, telegraph, typist, ratchet, beamline, canary, dynamo, jadeclick, mech99"
+    echo "Playful: arcade, pond, pixel, marimba, bubblewrap, raygun, kalimba, bamboo"
     ;;
   *)
     echo "Klick - Mechanical keyboard sounds for Mac"
