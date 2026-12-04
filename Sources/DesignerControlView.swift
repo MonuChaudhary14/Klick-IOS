@@ -398,13 +398,15 @@ public struct DesignerControlView: View {
                     alignment: .bottom
                 )
 
-            HStack(spacing: 16) {
+            HStack(spacing: 12) {
                 // Left Column: The 48-Key Mechanical Switch Tester Plate
                 VStack(spacing: 12) {
                     testerHeaderView
                     switchTesterPlate
                 }
-                .padding(16)
+                .padding(.leading, 20)
+                .padding(.trailing, 8)
+                .padding(.vertical, 16)
                 .frame(maxWidth: .infinity)
 
                 // Divider
@@ -420,8 +422,10 @@ public struct DesignerControlView: View {
                     Spacer(minLength: 0)
                     controlsFooter
                 }
-                .frame(width: 330)
-                .padding(16)
+                .padding(.leading, 8)
+                .padding(.trailing, 20)
+                .padding(.vertical, 16)
+                .frame(width: 364)
             }
 
             // Bottom Type Tester Strip
@@ -528,10 +532,6 @@ public struct DesignerControlView: View {
                 Text("Klick")
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundColor(KlickPalette.milk)
-
-                Text("for Mac")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(KlickPalette.lilac.opacity(0.6))
             }
 
             Spacer()
@@ -799,7 +799,7 @@ public struct DesignerControlView: View {
             }
             .help("Open Klick automatically when you log in")
 
-            Spacer()
+            Spacer(minLength: 12)
 
             Button(action: {
                 ConfigManager.shared.save()
