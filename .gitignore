@@ -1,0 +1,6 @@
+.DS_Store
+.build/
+native/.build/
+*.swp
+*~
+Klick.app/

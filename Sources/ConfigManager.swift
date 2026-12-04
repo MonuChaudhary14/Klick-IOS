@@ -1,0 +1,189 @@
+import Foundation
+import Combine
+
+public final class ConfigManager: ObservableObject, @unchecked Sendable {
+    public static let shared = ConfigManager()
+
+    private let defaults = UserDefaults.standard
+    private let configDir: URL
+    private let configFile: URL
+
+    private var saveWorkItem: DispatchWorkItem?
+    /// Suppresses the property observers while values are read from disk at startup.
+    private var isLoading = false
+
+    @Published public var profileId: String = "creme" {
+        didSet {
+            guard !isLoading else { return }
+            defaults.set(profileId, forKey: "klick.profileId")
+            scheduleJsonSave()
+        }
+    }
+    @Published public var volume: Float = 1.0 {
+        didSet {
+            guard !isLoading else { return }
+            defaults.set(volume, forKey: "klick.volume")
+            scheduleJsonSave()
+        }
+    }
+    @Published public var toneX: Float = 0.0 {
+        didSet {
+            guard !isLoading else { return }
+            defaults.set(toneX, forKey: "klick.toneX")
+            scheduleJsonSave()
+        }
+    }
+    @Published public var toneY: Float = 0.0 {
+        didSet {
+            guard !isLoading else { return }
+            defaults.set(toneY, forKey: "klick.toneY")
+            scheduleJsonSave()
+        }
+    }
+    @Published public var isSoundOn: Bool = true {
+        didSet {
+            guard !isLoading else { return }
+            defaults.set(isSoundOn, forKey: "klick.isSoundOn")
+            scheduleJsonSave()
+        }
+    }
+    @Published public var isSpatialEnabled: Bool = true {
+        didSet {
+            guard !isLoading else { return }
+            defaults.set(isSpatialEnabled, forKey: "klick.isSpatialEnabled")
+            scheduleJsonSave()
+        }
+    }
+    @Published public var isKeyUpEnabled: Bool = true {
+        didSet {
+            guard !isLoading else { return }
+            defaults.set(isKeyUpEnabled, forKey: "klick.isKeyUpEnabled")
+            scheduleJsonSave()
+        }
+    }
+    /// Colour theme id (see Themes.swift). Unknown ids fall back to "plum".
+    @Published public var theme: String = AppTheme.defaultId {
+        didSet {
+            guard !isLoading else { return }
+            if AppTheme.find(theme).id != theme {
+                theme = AppTheme.defaultId
+                return
+            }
+            defaults.set(theme, forKey: "klick.theme")
+            scheduleJsonSave()
+        }
+    }
+    @Published public var launchAtLogin: Bool = true {
+        didSet {
+            guard !isLoading else { return }
+            defaults.set(launchAtLogin, forKey: "klick.launchAtLogin")
+            LaunchAtLoginManager.setLaunchAtLogin(launchAtLogin)
+            scheduleJsonSave()
+        }
+    }
+
+    private func scheduleJsonSave() {
+        saveWorkItem?.cancel()
+        let item = DispatchWorkItem { [weak self] in
+            self?.saveDirect()
+        }
+        saveWorkItem = item
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.3, execute: item)
+    }
+
+    private init() {
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        configDir = home.appendingPathComponent(".klick")
+        configFile = configDir.appendingPathComponent("config.json")
+        load()
+        LaunchAtLoginManager.setLaunchAtLogin(launchAtLogin)
+    }
+
+    public func load() {
+        isLoading = true
+        defer { isLoading = false }
+
+        // 1. Load preferences directly from UserDefaults
+        if let p = defaults.string(forKey: "klick.profileId") {
+            profileId = p
+        }
+        if let v = defaults.object(forKey: "klick.volume") as? NSNumber {
+            volume = max(0.0, min(1.0, v.floatValue))
+        }
+        if let x = defaults.object(forKey: "klick.toneX") as? NSNumber {
+            toneX = max(-1.0, min(1.0, x.floatValue))
+        }
+        if let y = defaults.object(forKey: "klick.toneY") as? NSNumber {
+            toneY = max(-1.0, min(1.0, y.floatValue))
+        }
+        if let s = defaults.object(forKey: "klick.isSoundOn") as? Bool {
+            isSoundOn = s
+        }
+        if let sp = defaults.object(forKey: "klick.isSpatialEnabled") as? Bool {
+            isSpatialEnabled = sp
+        }
+        if let k = defaults.object(forKey: "klick.isKeyUpEnabled") as? Bool {
+            isKeyUpEnabled = k
+        }
+        if let t = defaults.string(forKey: "klick.theme") {
+            theme = AppTheme.find(t).id
+        }
+        if let l = defaults.object(forKey: "klick.launchAtLogin") as? Bool {
+            launchAtLogin = l
+        } else {
+            launchAtLogin = true
+        }
+
+        // 2. Fall back to JSON file if UserDefaults had no volume key
+        if defaults.object(forKey: "klick.volume") == nil,
+           let data = try? Data(contentsOf: configFile),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            if let p = json["profileId"] as? String { profileId = p }
+            if let v = json["volume"] as? NSNumber { volume = max(0.0, min(1.0, v.floatValue)) }
+            if let x = json["toneX"] as? NSNumber { toneX = max(-1.0, min(1.0, x.floatValue)) }
+            if let y = json["toneY"] as? NSNumber { toneY = max(-1.0, min(1.0, y.floatValue)) }
+            if let s = json["isSoundOn"] as? Bool { isSoundOn = s }
+            if let sp = json["isSpatialEnabled"] as? Bool { isSpatialEnabled = sp }
+            if let k = json["isKeyUpEnabled"] as? Bool { isKeyUpEnabled = k }
+            if let l = json["launchAtLogin"] as? Bool { launchAtLogin = l }
+            if let t = json["theme"] as? String { theme = AppTheme.find(t).id }
+            // Migrate the JSON values into UserDefaults so the next launch reads them directly.
+            DispatchQueue.main.async { [weak self] in self?.save() }
+        }
+    }
+
+    private func saveDirect() {
+        // Save to UserDefaults
+        defaults.set(profileId, forKey: "klick.profileId")
+        defaults.set(volume, forKey: "klick.volume")
+        defaults.set(toneX, forKey: "klick.toneX")
+        defaults.set(toneY, forKey: "klick.toneY")
+        defaults.set(isSoundOn, forKey: "klick.isSoundOn")
+        defaults.set(isSpatialEnabled, forKey: "klick.isSpatialEnabled")
+        defaults.set(isKeyUpEnabled, forKey: "klick.isKeyUpEnabled")
+        defaults.set(launchAtLogin, forKey: "klick.launchAtLogin")
+        defaults.set(theme, forKey: "klick.theme")
+
+        // Also persist to ~/.klick/config.json
+        try? FileManager.default.createDirectory(at: configDir, withIntermediateDirectories: true)
+        let dict: [String: Any?] = [
+            "profileId": profileId,
+            "volume": volume,
+            "toneX": toneX,
+            "toneY": toneY,
+            "isSoundOn": isSoundOn,
+            "isSpatialEnabled": isSpatialEnabled,
+            "isKeyUpEnabled": isKeyUpEnabled,
+            "launchAtLogin": launchAtLogin,
+            "theme": theme
+        ]
+        if let data = try? JSONSerialization.data(withJSONObject: dict.compactMapValues { $0 }, options: .prettyPrinted) {
+            try? data.write(to: configFile)
+        }
+    }
+
+    public func save() {
+        saveWorkItem?.cancel()
+        saveDirect()
+    }
+}

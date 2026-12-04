@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Klick CLI helper
+
+# Override with KLICK_APP=/path/to/Klick.app if installed elsewhere.
+APP_PATH="${KLICK_APP:-/Applications/Klick.app}"
+BIN_PATH="$APP_PATH/Contents/MacOS/Klick"
+PID_FILE="/tmp/klick.pid"
+
+case "$1" in
+  start)
+    if [ ! -d "$APP_PATH" ]; then
+      echo "Klick.app not found at $APP_PATH. Run ./install.sh first, or set KLICK_APP."
+      exit 1
+    fi
+    if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+      echo "● Klick is already running (PID: $(cat "$PID_FILE")). Check your Mac menu bar!"
+    else
+      open "$APP_PATH"
+      sleep 0.8
+      echo "● Started Klick. Look at your Mac top menu bar for ⌨️!"
+    fi
+    ;;
+  stop)
+    pkill -f "$BIN_PATH"
+    rm -f "$PID_FILE"
+    echo "○ Stopped Klick."
+    ;;
+  restart)
+    pkill -f "$BIN_PATH"
+    rm -f "$PID_FILE"
+    sleep 0.5
+    open "$APP_PATH"
+    echo "● Restarted Klick."
+    ;;
+  status)
+    if pgrep -f "$BIN_PATH" > /dev/null; then
+      echo "● Klick is running in your Mac menu bar."
+      if [ -f ~/.klick/config.json ]; then
+        echo "Current configuration (~/.klick/config.json):"
+        cat ~/.klick/config.json
+      fi
+    else
+      echo "○ Klick is not running. Run './bin/klick start' to launch it."
+    fi
+    ;;
+  list)
+    echo "Available switches (48):"
+    echo "Signature: creme, holythock, onyx, tealwave, cashmere, marbleclack, boxthunder, model87, dome45, blueleaf, officeblue, brownbump"
+    echo "Linear: pudding, marble, raindrop, graphite, velvet, porcelain, nougat, obsidian, jade, silk, glacier, moss, sonata"
+    echo "Tactile: walnut, bubble, biscuit, boulder, panther, truffle, kumo, ember"
+    echo "Clicky: firefly, switchblade, telegraph, typist, ratchet, beamline, canary, dynamo"
+    echo "Playful: arcade, pond, pixel, marimba, bubblewrap, raygun, kalimba"
+    ;;
+  *)
+    echo "Klick - Mechanical keyboard sounds for Mac"
+    echo "Usage: klick {start|stop|restart|status|list}"
+    ;;
+esac
