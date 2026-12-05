@@ -80,7 +80,8 @@ public final class ConfigManager: ObservableObject, @unchecked Sendable {
             scheduleJsonSave()
         }
     }
-    @Published public var launchAtLogin: Bool = true {
+    /// Opt-in: the app never adds itself as a login item until the user turns this on.
+    @Published public var launchAtLogin: Bool = false {
         didSet {
             guard !isLoading else { return }
             defaults.set(launchAtLogin, forKey: "klick.launchAtLogin")
@@ -145,8 +146,6 @@ public final class ConfigManager: ObservableObject, @unchecked Sendable {
         }
         if let l = defaults.object(forKey: "klick.launchAtLogin") as? Bool {
             launchAtLogin = l
-        } else {
-            launchAtLogin = true
         }
 
         // 2. Fall back to JSON file if UserDefaults had no volume key

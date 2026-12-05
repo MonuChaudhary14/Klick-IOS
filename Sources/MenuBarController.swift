@@ -120,6 +120,7 @@ public final class MenuBarController: NSObject, NSWindowDelegate {
             } else {
                 window.makeKeyAndOrderFront(nil)
                 NSApp.activate(ignoringOtherApps: true)
+                _ = InputMonitor.shared.checkAccessibility() // refresh the banner (e.g. access revoked)
             }
         } else {
             openMainWindow()

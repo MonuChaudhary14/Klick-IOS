@@ -1,6 +1,8 @@
 .DS_Store
 .build/
-native/.build/
 *.swp
 *~
 Klick.app/
+
+# Per-user Xcode state (window layout, scheme selection)
+xcuserdata/

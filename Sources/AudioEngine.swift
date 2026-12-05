@@ -33,6 +33,7 @@ public final class AudioEngine: @unchecked Sendable {
     }
 
     private let queue = DispatchQueue(label: "com.klick.audio", qos: .userInteractive)
+    private var configChangeObserver: NSObjectProtocol?
 
     private init() {
         setupEngine()
@@ -84,6 +85,16 @@ public final class AudioEngine: @unchecked Sendable {
             print("AudioEngine: Error starting engine:", error)
         }
 
+        // Plugging in / removing headphones or AirPods (or changing the output device)
+        // stops the engine. Restart it straight away instead of on the next keystroke.
+        configChangeObserver = NotificationCenter.default.addObserver(
+            forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil
+        ) { [weak self] _ in
+            guard let self = self else { return }
+            print("AudioEngine: Output configuration changed; restarting engine.")
+            self.queue.async { self.ensureEngineRunning() }
+        }
+
         // Load active profile from config
         loadProfileSync(config.profileId)
         applyConfig()
@@ -108,54 +119,59 @@ public final class AudioEngine: @unchecked Sendable {
         return nil
     }
 
+    private static let defaultProfileId = "creme"
+
+    /// Loads a switch's 20-slot sound into `currentSlices`. Call on `queue` (or during init).
     private func loadProfileSync(_ profileId: String) {
         let isCustom = profileId.hasPrefix("custom-")
         let candidate = isCustom ? CustomSoundPaths.switchSound(profileId) : findSoundFile("\(profileId).flac")
-        guard let url = candidate, FileManager.default.fileExists(atPath: url.path) else {
-            print("AudioEngine: Sound file not found for switch: \(profileId)")
-            if isCustom {
-                // The custom switch was deleted: fall back to the default, but only if the
-                // user hasn't picked another switch in the meantime.
-                DispatchQueue.main.async {
-                    if self.config.profileId == profileId { self.config.profileId = "creme" }
-                }
-                loadProfileSync("creme")
+
+        let samples: [Float]
+        do {
+            guard let url = candidate, FileManager.default.fileExists(atPath: url.path) else {
+                throw CustomSoundError.unreadable("\(profileId) (file not found)")
             }
+            // Converts any channel count / sample rate to the players' mono 44.1 kHz format,
+            // so a stereo or 48 kHz file can't trip AVAudioEngine's format assertion.
+            samples = try CustomAudio.decodeMono(url)
+        } catch {
+            print("AudioEngine: Couldn't load switch '\(profileId)': \(error.localizedDescription)")
+            fallBackToDefaultProfile(from: profileId)
             return
         }
 
-        do {
-            let file = try AVAudioFile(forReading: url)
-            let format = file.processingFormat
-            guard let fullBuffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: UInt32(file.length)) else { return }
-            try file.read(into: fullBuffer)
-            guard let channelData = fullBuffer.floatChannelData?[0] else { return }
-
-            var slices: [AVAudioPCMBuffer] = []
-            for s in 0..<20 {
-                guard let sliceBuf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: slotFrames),
-                      let dst = sliceBuf.floatChannelData?[0] else { continue }
-                sliceBuf.frameLength = slotFrames
-                let offset = Int(UInt32(s) * slotFrames)
-                for i in 0..<Int(slotFrames) {
-                    if offset + i < Int(file.length) {
-                        // 2.2x gain boost for tactile punchy presence
-                        dst[i] = channelData[offset + i] * 2.2
-                    } else {
-                        dst[i] = 0
-                    }
-                }
-                slices.append(sliceBuf)
+        guard let monoFormat = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else { return }
+        let frames = Int(slotFrames)
+        var slices: [AVAudioPCMBuffer] = []
+        for s in 0..<20 {
+            guard let sliceBuf = AVAudioPCMBuffer(pcmFormat: monoFormat, frameCapacity: slotFrames),
+                  let dst = sliceBuf.floatChannelData?[0] else { continue }
+            sliceBuf.frameLength = slotFrames
+            let offset = s * frames
+            for i in 0..<frames {
+                let j = offset + i
+                // 2.2x gain boost for tactile punchy presence
+                dst[i] = j < samples.count ? samples[j] * 2.2 : 0
             }
-
-            // config.profileId is owned by the caller (loadProfile sets it on the main thread).
-            // Writing it back from here raced with rapid switching and could leave the UI
-            // showing a different switch from the one playing.
-            self.currentSlices = slices
-            print("AudioEngine: Loaded switch profile '\(profileId)' (\(slices.count) slices).")
-        } catch {
-            print("AudioEngine: Error loading switch profile \(profileId):", error)
+            slices.append(sliceBuf)
         }
+
+        // config.profileId is owned by the caller (loadProfile sets it on the main thread).
+        // Writing it back from here raced with rapid switching and could leave the UI
+        // showing a different switch from the one playing.
+        self.currentSlices = slices
+        print("AudioEngine: Loaded switch profile '\(profileId)' (\(slices.count) slices).")
+    }
+
+    /// The switch couldn't be loaded (deleted custom switch, missing or corrupt file): play
+    /// the default instead, and select it if the user hasn't picked another switch meanwhile.
+    private func fallBackToDefaultProfile(from profileId: String) {
+        let fallback = Self.defaultProfileId
+        guard profileId != fallback else { return }
+        DispatchQueue.main.async {
+            if self.config.profileId == profileId { self.config.profileId = fallback }
+        }
+        loadProfileSync(fallback)
     }
 
     public func loadProfile(_ profileId: String, playPreview: Bool = true) {
@@ -169,10 +185,20 @@ public final class AudioEngine: @unchecked Sendable {
         }
     }
 
-    public func applyConfig() {
-        if !engine.isRunning {
-            try? engine.start()
+    /// Starts the engine if it's stopped. Call only on `queue`, so two threads never start it at once.
+    private func ensureEngineRunning() {
+        guard !engine.isRunning else { return }
+        do {
+            engine.prepare()
+            try engine.start()
+            print("AudioEngine: Engine (re)started. Output sample rate: \(engine.outputNode.outputFormat(forBus: 0).sampleRate)")
+        } catch {
+            print("AudioEngine: Error starting engine:", error)
         }
+    }
+
+    public func applyConfig() {
+        queue.async { [weak self] in self?.ensureEngineRunning() }
 
         // Volume is applied once, on the mixer; the players always run at unity gain.
         let effectiveVolume = config.isSoundOn ? config.volume : 0.0
@@ -223,9 +249,7 @@ public final class AudioEngine: @unchecked Sendable {
 
     private func playSampleDirect() {
         guard !currentSlices.isEmpty else { return }
-        if !engine.isRunning {
-            try? engine.start()
-        }
+        ensureEngineRunning()
         // Down stroke
         let downBuf = currentSlices[0]
         let playerDown = playerPool[poolIndex]
@@ -293,9 +317,7 @@ public final class AudioEngine: @unchecked Sendable {
 
     /// Schedules a buffer on the next pooled player. Call only on `queue`.
     private func schedule(_ buffer: AVAudioPCMBuffer, pan: Float) {
-        if !engine.isRunning {
-            try? engine.start()
-        }
+        ensureEngineRunning()
         let player = playerPool[poolIndex]
         poolIndex = (poolIndex + 1) % poolSize
         player.pan = pan

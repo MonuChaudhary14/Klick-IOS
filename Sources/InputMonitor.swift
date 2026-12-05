@@ -22,7 +22,19 @@ public final class InputMonitor: ObservableObject, @unchecked Sendable {
 
     public func checkAccessibility() -> Bool {
         // Query with nil options to ensure macOS does not return a stale cached value
-        let trusted = AXIsProcessTrustedWithOptions(nil) || (self.eventTap != nil)
+        var trusted = AXIsProcessTrustedWithOptions(nil)
+        if !trusted, eventTap != nil {
+            // AX can report a stale `false` just after access is granted, so a running tap used
+            // to count as trusted unconditionally. That hid a real revoke: the tap stops getting
+            // keystrokes while the UI says all is well. Creating a probe tap tells them apart.
+            if Self.canCreateEventTap() {
+                trusted = true
+            } else {
+                print("InputMonitor: Accessibility access was revoked; stopping the event tap.")
+                stop()
+                startAccessibilityPolling() // picks the tap back up if access is granted again
+            }
+        }
         DispatchQueue.main.async {
             self.isAccessibilityTrusted = trusted
         }
@@ -112,6 +124,20 @@ public final class InputMonitor: ObservableObject, @unchecked Sendable {
         print("InputMonitor: Event tap successfully created and listening for keyboard strokes.")
     }
 
+    /// True if the system currently allows this process to create a keyboard event tap.
+    private static func canCreateEventTap() -> Bool {
+        guard let probe = CGEvent.tapCreate(
+            tap: .cghidEventTap,
+            place: .headInsertEventTap,
+            options: .listenOnly,
+            eventsOfInterest: CGEventMask(1 << CGEventType.keyDown.rawValue),
+            callback: { _, _, event, _ in Unmanaged.passUnretained(event) },
+            userInfo: nil
+        ) else { return false }
+        CFMachPortInvalidate(probe)
+        return true
+    }
+
     private func startAccessibilityPolling() {
         DispatchQueue.main.async { [weak self] in
             guard let self = self, self.eventTap == nil else { return }
@@ -188,6 +214,7 @@ public final class InputMonitor: ObservableObject, @unchecked Sendable {
             if let source = runLoopSource {
                 CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
             }
+            CFMachPortInvalidate(tap)
         }
         eventTap = nil
         runLoopSource = nil
