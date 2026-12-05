@@ -91,8 +91,13 @@ public final class ConfigManager: ObservableObject, @unchecked Sendable {
 
     private func scheduleJsonSave() {
         saveWorkItem?.cancel()
-        let item = DispatchWorkItem { [weak self] in
-            self?.saveDirect()
+        let snapshot = currentJsonData()
+        let fileURL = configFile
+        let dirURL = configDir
+        let item = DispatchWorkItem {
+            guard let data = snapshot else { return }
+            try? FileManager.default.createDirectory(at: dirURL, withIntermediateDirectories: true)
+            try? data.write(to: fileURL, options: .atomic)
         }
         saveWorkItem = item
         DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.3, execute: item)
@@ -163,6 +168,22 @@ public final class ConfigManager: ObservableObject, @unchecked Sendable {
         }
     }
 
+    private func currentJsonData() -> Data? {
+        let dict: [String: Any] = [
+            "profileId": profileId,
+            "volume": volume,
+            "toneBass": toneBass,
+            "toneMid": toneMid,
+            "toneTreble": toneTreble,
+            "isSoundOn": isSoundOn,
+            "isSpatialEnabled": isSpatialEnabled,
+            "isKeyUpEnabled": isKeyUpEnabled,
+            "launchAtLogin": launchAtLogin,
+            "theme": theme
+        ]
+        return try? JSONSerialization.data(withJSONObject: dict, options: .prettyPrinted)
+    }
+
     private func saveDirect() {
         // Save to UserDefaults
         defaults.set(profileId, forKey: "klick.profileId")
@@ -177,21 +198,9 @@ public final class ConfigManager: ObservableObject, @unchecked Sendable {
         defaults.set(theme, forKey: "klick.theme")
 
         // Also persist to ~/.klick/config.json
-        try? FileManager.default.createDirectory(at: configDir, withIntermediateDirectories: true)
-        let dict: [String: Any?] = [
-            "profileId": profileId,
-            "volume": volume,
-            "toneBass": toneBass,
-            "toneMid": toneMid,
-            "toneTreble": toneTreble,
-            "isSoundOn": isSoundOn,
-            "isSpatialEnabled": isSpatialEnabled,
-            "isKeyUpEnabled": isKeyUpEnabled,
-            "launchAtLogin": launchAtLogin,
-            "theme": theme
-        ]
-        if let data = try? JSONSerialization.data(withJSONObject: dict.compactMapValues { $0 }, options: .prettyPrinted) {
-            try? data.write(to: configFile)
+        if let data = currentJsonData() {
+            try? FileManager.default.createDirectory(at: configDir, withIntermediateDirectories: true)
+            try? data.write(to: configFile, options: .atomic)
         }
     }
 

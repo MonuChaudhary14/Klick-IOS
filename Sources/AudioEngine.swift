@@ -123,15 +123,15 @@ public final class AudioEngine: @unchecked Sendable {
         do {
             let file = try AVAudioFile(forReading: url)
             let format = file.processingFormat
-            let fullBuffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: UInt32(file.length))!
+            guard let fullBuffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: UInt32(file.length)) else { return }
             try file.read(into: fullBuffer)
             guard let channelData = fullBuffer.floatChannelData?[0] else { return }
 
             var slices: [AVAudioPCMBuffer] = []
             for s in 0..<20 {
-                guard let sliceBuf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: slotFrames) else { continue }
+                guard let sliceBuf = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: slotFrames),
+                      let dst = sliceBuf.floatChannelData?[0] else { continue }
                 sliceBuf.frameLength = slotFrames
-                let dst = sliceBuf.floatChannelData![0]
                 let offset = Int(UInt32(s) * slotFrames)
                 for i in 0..<Int(slotFrames) {
                     if offset + i < Int(file.length) {
@@ -145,7 +145,11 @@ public final class AudioEngine: @unchecked Sendable {
             }
 
             self.currentSlices = slices
-            self.config.profileId = profileId
+            if self.config.profileId != profileId {
+                DispatchQueue.main.async {
+                    self.config.profileId = profileId
+                }
+            }
             print("AudioEngine: Loaded switch profile '\(profileId)' (\(slices.count) slices).")
         } catch {
             print("AudioEngine: Error loading switch profile \(profileId):", error)

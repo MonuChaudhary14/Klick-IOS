@@ -107,14 +107,19 @@ public final class InputMonitor: ObservableObject, @unchecked Sendable {
         DispatchQueue.main.async {
             self.isAccessibilityTrusted = true
         }
+        accessibilityPollTimer?.invalidate()
+        accessibilityPollTimer = nil
         print("InputMonitor: Event tap successfully created and listening for keyboard strokes.")
     }
 
     private func startAccessibilityPolling() {
         DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
-            self.accessibilityPollTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
-                guard let self = self else { return }
+            guard let self = self, self.eventTap == nil else { return }
+            self.accessibilityPollTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] timer in
+                guard let self = self else {
+                    timer.invalidate()
+                    return
+                }
                 
                 // If we don't have an event tap yet, attempt to start it only if trusted
                 if self.eventTap == nil {
@@ -133,6 +138,8 @@ public final class InputMonitor: ObservableObject, @unchecked Sendable {
                     if !self.isAccessibilityTrusted {
                         self.isAccessibilityTrusted = true
                     }
+                    timer.invalidate()
+                    self.accessibilityPollTimer = nil
                 }
             }
         }
@@ -183,5 +190,6 @@ public final class InputMonitor: ObservableObject, @unchecked Sendable {
         eventTap = nil
         runLoopSource = nil
         accessibilityPollTimer?.invalidate()
+        accessibilityPollTimer = nil
     }
 }

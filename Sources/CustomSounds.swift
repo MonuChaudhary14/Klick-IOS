@@ -375,8 +375,9 @@ public final class CustomSoundStore: ObservableObject {
             try CustomAudio.writeWav(clip, to: out)
         }.value
 
+        let meta = KeySoundMeta(id: id, name: Self.soundName(from: url), color: Self.color(for: id))
         var file = keyFile
-        file.sounds.append(KeySoundMeta(id: id, name: Self.soundName(from: url), color: Self.color(for: id)))
+        file.sounds.append(meta)
         for key in keys { file.keys[String(key)] = id }
         do {
             try commit(file)
@@ -384,7 +385,8 @@ public final class CustomSoundStore: ObservableObject {
             try? FileManager.default.removeItem(at: out)
             throw error
         }
-        return keySoundLibrary.first { $0.id == id }!
+        return keySoundLibrary.first { $0.id == id }
+            ?? KeySoundInfo(id: id, name: meta.name, color: meta.color, keyCodes: keys.sorted())
     }
 
     public func assign(keys: [Int], soundId: String) throws {
