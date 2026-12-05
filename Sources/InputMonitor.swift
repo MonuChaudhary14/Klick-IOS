@@ -150,6 +150,8 @@ public final class InputMonitor: ObservableObject, @unchecked Sendable {
 
         switch type {
         case .keyDown:
+            // A held key auto-repeats keyDown events; a real switch only sounds once.
+            guard event.getIntegerValueField(.keyboardEventAutorepeat) == 0 else { return }
             AudioEngine.shared.playKey(keyCode: keyCode, isUp: false)
 
         case .keyUp:

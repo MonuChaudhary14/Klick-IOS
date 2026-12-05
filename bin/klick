@@ -4,7 +4,6 @@
 # Override with KLICK_APP=/path/to/Klick.app if installed elsewhere.
 APP_PATH="${KLICK_APP:-/Applications/Klick.app}"
 BIN_PATH="$APP_PATH/Contents/MacOS/Klick"
-PID_FILE="/tmp/klick.pid"
 
 case "$1" in
   start)
@@ -12,8 +11,8 @@ case "$1" in
       echo "Klick.app not found at $APP_PATH. Run ./install.sh first, or set KLICK_APP."
       exit 1
     fi
-    if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
-      echo "● Klick is already running (PID: $(cat "$PID_FILE")). Check your Mac menu bar!"
+    if PID="$(pgrep -f "$BIN_PATH" | head -n 1)" && [ -n "$PID" ]; then
+      echo "● Klick is already running (PID: $PID). Check your Mac menu bar!"
     else
       open "$APP_PATH"
       sleep 0.8
@@ -22,12 +21,10 @@ case "$1" in
     ;;
   stop)
     pkill -f "$BIN_PATH"
-    rm -f "$PID_FILE"
     echo "○ Stopped Klick."
     ;;
   restart)
     pkill -f "$BIN_PATH"
-    rm -f "$PID_FILE"
     sleep 0.5
     open "$APP_PATH"
     echo "● Restarted Klick."

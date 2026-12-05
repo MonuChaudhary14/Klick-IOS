@@ -28,8 +28,6 @@ public final class AudioEngine: @unchecked Sendable {
     private let slotFrames: UInt32 = 7938
     private let sampleRate: Double = 44100.0
 
-    public private(set) var liveVolume: Float = 1.0
-
     public var config: ConfigManager {
         return ConfigManager.shared
     }
@@ -37,7 +35,6 @@ public final class AudioEngine: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.klick.audio", qos: .userInteractive)
 
     private init() {
-        self.liveVolume = ConfigManager.shared.volume
         setupEngine()
     }
 
@@ -116,7 +113,14 @@ public final class AudioEngine: @unchecked Sendable {
         let candidate = isCustom ? CustomSoundPaths.switchSound(profileId) : findSoundFile("\(profileId).flac")
         guard let url = candidate, FileManager.default.fileExists(atPath: url.path) else {
             print("AudioEngine: Sound file not found for switch: \(profileId)")
-            if isCustom { loadProfileSync("creme") }
+            if isCustom {
+                // The custom switch was deleted: fall back to the default, but only if the
+                // user hasn't picked another switch in the meantime.
+                DispatchQueue.main.async {
+                    if self.config.profileId == profileId { self.config.profileId = "creme" }
+                }
+                loadProfileSync("creme")
+            }
             return
         }
 
@@ -144,12 +148,10 @@ public final class AudioEngine: @unchecked Sendable {
                 slices.append(sliceBuf)
             }
 
+            // config.profileId is owned by the caller (loadProfile sets it on the main thread).
+            // Writing it back from here raced with rapid switching and could leave the UI
+            // showing a different switch from the one playing.
             self.currentSlices = slices
-            if self.config.profileId != profileId {
-                DispatchQueue.main.async {
-                    self.config.profileId = profileId
-                }
-            }
             print("AudioEngine: Loaded switch profile '\(profileId)' (\(slices.count) slices).")
         } catch {
             print("AudioEngine: Error loading switch profile \(profileId):", error)
@@ -172,7 +174,7 @@ public final class AudioEngine: @unchecked Sendable {
             try? engine.start()
         }
 
-        self.liveVolume = config.volume
+        // Volume is applied once, on the mixer; the players always run at unity gain.
         let effectiveVolume = config.isSoundOn ? config.volume : 0.0
         engine.mainMixerNode.outputVolume = 1.0
         keyboardMixer.outputVolume = effectiveVolume * 2.2
@@ -183,7 +185,6 @@ public final class AudioEngine: @unchecked Sendable {
 
     public func setLiveVolume(_ volume: Float) {
         let clamped = max(0.0, min(1.0, volume))
-        self.liveVolume = clamped
         let effectiveVolume = config.isSoundOn ? clamped : 0.0
         keyboardMixer.outputVolume = effectiveVolume * 2.2
     }
@@ -230,7 +231,6 @@ public final class AudioEngine: @unchecked Sendable {
         let playerDown = playerPool[poolIndex]
         poolIndex = (poolIndex + 1) % poolSize
         playerDown.pan = 0.0
-        playerDown.volume = liveVolume
         playerDown.scheduleBuffer(downBuf, at: nil, options: .interrupts, completionHandler: nil)
         if !playerDown.isPlaying {
             playerDown.play()
@@ -243,7 +243,6 @@ public final class AudioEngine: @unchecked Sendable {
             let playerUp = self.playerPool[self.poolIndex]
             self.poolIndex = (self.poolIndex + 1) % self.poolSize
             playerUp.pan = 0.0
-            playerUp.volume = self.liveVolume
             playerUp.scheduleBuffer(upBuf, at: nil, options: .interrupts, completionHandler: nil)
             if !playerUp.isPlaying {
                 playerUp.play()
@@ -300,7 +299,6 @@ public final class AudioEngine: @unchecked Sendable {
         let player = playerPool[poolIndex]
         poolIndex = (poolIndex + 1) % poolSize
         player.pan = pan
-        player.volume = liveVolume
         player.scheduleBuffer(buffer, at: nil, options: .interrupts, completionHandler: nil)
         if !player.isPlaying {
             player.play()

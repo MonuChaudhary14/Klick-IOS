@@ -27,8 +27,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         ConfigManager.shared.save()
         InputMonitor.shared.stop()
-        let pidFile = "/tmp/klick.pid"
-        try? FileManager.default.removeItem(atPath: pidFile)
     }
 }
 
@@ -47,17 +45,15 @@ struct KlickApp {
         }
 
         print("--- Klick Launch at \(Date()) (PID: \(getpid())) ---")
-        let pidFile = "/tmp/klick.pid"
-        if let existingPidStr = try? String(contentsOfFile: pidFile, encoding: .utf8),
-           let existingPid = Int32(existingPidStr.trimmingCharacters(in: .whitespacesAndNewlines)) {
-            if existingPid != getpid() && kill(existingPid, 0) == 0 {
-                print("Klick is already running (PID: \(existingPid)).")
-                // Activate existing instance
-                NSRunningApplication(processIdentifier: existingPid)?.activate(options: .activateIgnoringOtherApps)
-                exit(0)
-            }
+        // Single-instance check by bundle id. (A PID file goes stale after a crash, and a
+        // reused PID made Klick refuse to start.) Unbundled `swift run` builds skip this.
+        if let bundleId = Bundle.main.bundleIdentifier,
+           let existing = NSRunningApplication.runningApplications(withBundleIdentifier: bundleId)
+               .first(where: { $0.processIdentifier != getpid() }) {
+            print("Klick is already running (PID: \(existing.processIdentifier)).")
+            existing.activate(options: .activateIgnoringOtherApps)
+            exit(0)
         }
-        try? "\(getpid())".write(toFile: pidFile, atomically: true, encoding: .utf8)
 
         let app = NSApplication.shared
         // Accessory app policy: runs as a background menu bar utility without a Dock icon
