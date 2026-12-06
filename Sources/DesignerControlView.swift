@@ -456,12 +456,21 @@ public struct DesignerControlView: View {
         HStack(spacing: 14) {
             // App Brand
             HStack(spacing: 8) {
-                MechanicalKeycapView(
-                    hexColor: currentProfile.color,
-                    size: 24,
-                    isSelected: false,
-                    isPressed: false
-                )
+                if let iconUrl = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+                   let iconImage = NSImage(contentsOf: iconUrl) {
+                    Image(nsImage: iconImage)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 26, height: 26)
+                } else {
+                    MechanicalKeycapView(
+                        hexColor: currentProfile.color,
+                        size: 24,
+                        isSelected: false,
+                        isPressed: false
+                    )
+                }
 
                 Text("Klick")
                     .font(.system(size: 15, weight: .bold, design: .rounded))
