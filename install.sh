@@ -17,6 +17,7 @@ mkdir -p "$DEST_APP/Contents/MacOS"
 mkdir -p "$DEST_APP/Contents/Resources"
 
 cp "$NATIVE_DIR/.build/release/Klick" "$DEST_APP/Contents/MacOS/Klick"
+cp "$NATIVE_DIR/AppIcon.icns" "$DEST_APP/Contents/Resources/AppIcon.icns"
 # Replace the sounds folder entirely so sounds removed from the repo don't linger.
 rm -rf "$DEST_APP/Contents/Resources/sounds"
 cp -R "$NATIVE_DIR/sounds" "$DEST_APP/Contents/Resources/"
