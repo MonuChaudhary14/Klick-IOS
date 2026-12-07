@@ -71,6 +71,17 @@ public final class MenuBarController: NSObject, NSWindowDelegate {
 
         self.mainWindow = window
 
+        // Resign text-field focus when clicking anywhere outside a text field
+        NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+            guard let self, let window = self.mainWindow, event.window == window,
+                  let hit = window.contentView?.hitTest(event.locationInWindow),
+                  !(hit is NSTextView || hit is NSTextField) else {
+                return event
+            }
+            window.makeFirstResponder(nil)
+            return event
+        }
+
         // Start hidden in background: window opens when clicking the menu bar icon
     }
 
@@ -82,6 +93,9 @@ public final class MenuBarController: NSObject, NSWindowDelegate {
             setupMainWindow()
             mainWindow?.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
+        }
+        DispatchQueue.main.async { [weak self] in
+            self?.mainWindow?.makeFirstResponder(nil)
         }
         if !InputMonitor.shared.checkAccessibility() && !hasPromptedAccessibility {
             hasPromptedAccessibility = true

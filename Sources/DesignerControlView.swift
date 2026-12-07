@@ -292,6 +292,7 @@ public struct DesignerControlView: View {
     @State private var pressedProfileId: String? = nil
     @State private var showCustomSounds: Bool = false
     @State private var showThemePicker: Bool = false
+    @FocusState private var isSearchFocused: Bool
 
     public init() {}
 
@@ -511,30 +512,38 @@ public struct DesignerControlView: View {
             Spacer(minLength: 4)
 
             // Search
-            HStack(spacing: 5) {
+            ZStack(alignment: .leading) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 10.5))
                     .foregroundColor(KlickPalette.lilac.opacity(0.5))
+                    .allowsHitTesting(false)
 
-                TextField("Search", text: $searchQuery)
-                    .textFieldStyle(.plain)
-                    .font(.system(size: 11))
-                    .foregroundColor(KlickPalette.milk)
-                    .frame(maxWidth: .infinity)
+                HStack(spacing: 4) {
+                    TextField("Search", text: $searchQuery)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 11))
+                        .foregroundColor(KlickPalette.milk)
+                        .padding(.leading, 16)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .focused($isSearchFocused)
 
-                Button(action: { searchQuery = "" }) {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 10))
-                        .foregroundColor(KlickPalette.lilac.opacity(0.5))
+                    if !searchQuery.isEmpty {
+                        Button(action: { searchQuery = "" }) {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 10))
+                                .foregroundColor(KlickPalette.lilac.opacity(0.5))
+                        }
+                        .buttonStyle(.plain)
+                        .focusable(false)
+                    }
                 }
-                .buttonStyle(.plain)
-                .opacity(searchQuery.isEmpty ? 0 : 1)
-                .disabled(searchQuery.isEmpty)
             }
             .padding(.horizontal, 9)
             .frame(width: 112, height: 30)
             .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(KlickPalette.plumDark))
             .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(KlickPalette.border, lineWidth: 1))
+            .contentShape(Rectangle())
+            .onTapGesture { isSearchFocused = true }
         }
     }
 

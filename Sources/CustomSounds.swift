@@ -42,6 +42,22 @@ public struct KeySoundMeta: Codable, Sendable, Equatable {
     public let id: String
     public var name: String
     public let color: String
+    public var isEnabled: Bool
+
+    public init(id: String, name: String, color: String, isEnabled: Bool = true) {
+        self.id = id
+        self.name = name
+        self.color = color
+        self.isEnabled = isEnabled
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        color = try c.decode(String.self, forKey: .color)
+        isEnabled = try c.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
+    }
 }
 
 /// Contents of keys.json: the sound library and which key uses which sound.
@@ -80,6 +96,16 @@ public struct KeySoundsFile: Codable, Sendable {
         }
         return result
     }
+
+    /// Key code -> sound id for enabled key sounds only.
+    public var activeAssignments: [Int: String] {
+        let enabled = Set(sounds.filter(\.isEnabled).map(\.id))
+        var result: [Int: String] = [:]
+        for (key, soundId) in keys {
+            if let code = Int(key), enabled.contains(soundId) { result[code] = soundId }
+        }
+        return result
+    }
 }
 
 /// A library sound and the keys that use it.
@@ -87,6 +113,7 @@ public struct KeySoundInfo: Identifiable, Equatable, Sendable {
     public let id: String
     public let name: String
     public let color: String
+    public let isEnabled: Bool
     public let keyCodes: [Int]
 }
 
@@ -386,7 +413,7 @@ public final class CustomSoundStore: ObservableObject {
             throw error
         }
         return keySoundLibrary.first { $0.id == id }
-            ?? KeySoundInfo(id: id, name: meta.name, color: meta.color, keyCodes: keys.sorted())
+            ?? KeySoundInfo(id: id, name: meta.name, color: meta.color, isEnabled: meta.isEnabled, keyCodes: keys.sorted())
     }
 
     public func assign(keys: [Int], soundId: String) throws {
@@ -399,6 +426,13 @@ public final class CustomSoundStore: ObservableObject {
     public func unassign(keys: [Int]) throws {
         var file = keyFile
         for key in keys { file.keys.removeValue(forKey: String(key)) }
+        try commit(file)
+    }
+
+    public func setKeySoundEnabled(id: String, isEnabled: Bool) throws {
+        guard let index = keyFile.sounds.firstIndex(where: { $0.id == id }) else { return }
+        var file = keyFile
+        file.sounds[index].isEnabled = isEnabled
         try commit(file)
     }
 
@@ -430,7 +464,7 @@ public final class CustomSoundStore: ObservableObject {
         let assignments = file.assignments
         keyAssignments = assignments
         keySoundLibrary = file.sounds.map { meta in
-            KeySoundInfo(id: meta.id, name: meta.name, color: meta.color,
+            KeySoundInfo(id: meta.id, name: meta.name, color: meta.color, isEnabled: meta.isEnabled,
                          keyCodes: assignments.filter { $0.value == meta.id }.keys.sorted())
         }
     }

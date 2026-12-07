@@ -222,6 +222,24 @@ struct CustomSoundsView: View {
                                 .lineLimit(1)
                                 .truncationMode(.tail)
                             Spacer(minLength: 4)
+                            Button {
+                                attempt { try store.setKeySoundEnabled(id: sound.id, isEnabled: !sound.isEnabled) }
+                            } label: {
+                                ZStack(alignment: sound.isEnabled ? .trailing : .leading) {
+                                    Capsule()
+                                        .fill(sound.isEnabled ? KlickPalette.lime : KlickPalette.lilac.opacity(0.25))
+                                    Circle()
+                                        .fill(sound.isEnabled ? KlickPalette.limeText : KlickPalette.milk.opacity(0.9))
+                                        .padding(2)
+                                        .shadow(color: .black.opacity(0.2), radius: 1, y: 0.5)
+                                }
+                                .frame(width: 24, height: 14)
+                                .contentShape(Capsule())
+                                .animation(.easeOut(duration: 0.15), value: sound.isEnabled)
+                            }
+                            .buttonStyle(.plain)
+                            .focusable(false)
+                            .help(sound.isEnabled ? "Disable this key sound" : "Activate this key sound")
                             pillButton("Play", kind: .quiet) { AudioEngine.shared.previewKeySound(soundId: sound.id) }
                             pillButton("Select Keys", kind: .quiet) { selectedKeys = Set(sound.keyCodes) }
                                 .disabled(sound.keyCodes.isEmpty)

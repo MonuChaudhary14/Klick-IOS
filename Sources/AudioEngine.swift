@@ -294,7 +294,7 @@ public final class AudioEngine: @unchecked Sendable {
                 }
             }
             var overrides: [Int: AVAudioPCMBuffer] = [:]
-            for (code, soundId) in file.assignments {
+            for (code, soundId) in file.activeAssignments {
                 if let buffer = buffers[soundId] { overrides[code] = buffer }
             }
             self.keySoundBuffers = buffers
