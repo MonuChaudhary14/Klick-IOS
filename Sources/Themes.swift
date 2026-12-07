@@ -177,6 +177,7 @@ private struct ThemeCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .focusable(false)
         .accessibilityLabel(theme.name)
         .accessibilityAddTraits(isCurrent ? [.isSelected] : [])
     }
