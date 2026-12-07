@@ -3,6 +3,7 @@ import Foundation
 public struct Profiles {
     public static let all: [SwitchProfile] = [
         // Signature (12)
+        SwitchProfile(id: "silent", name: "Silent", kind: .signature, feel: "silent", color: "#3A3F4B", blurb: "No switch sound. Only custom per-key sounds play."),
         SwitchProfile(id: "creme", name: "Ivory Cream", kind: .signature, feel: "linear", color: "#F4E3C3", blurb: "POM-cream linears on a brass plate."),
         SwitchProfile(id: "holythock", name: "Sacred Thock", kind: .signature, feel: "tactile", color: "#E8663D", blurb: "Panda-style tactile, the hype legend."),
         SwitchProfile(id: "onyx", name: "Smoked Ink", kind: .signature, feel: "linear", color: "#4E4668", blurb: "Smoked ink-style linears, polycarbonate."),

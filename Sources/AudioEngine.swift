@@ -123,6 +123,12 @@ public final class AudioEngine: @unchecked Sendable {
 
     /// Loads a switch's 20-slot sound into `currentSlices`. Call on `queue` (or during init).
     private func loadProfileSync(_ profileId: String) {
+        if profileId == "silent" {
+            self.currentSlices = []
+            print("AudioEngine: Loaded silent switch profile.")
+            return
+        }
+
         let isCustom = profileId.hasPrefix("custom-")
         let candidate = isCustom ? CustomSoundPaths.switchSound(profileId) : findSoundFile("\(profileId).flac")
 

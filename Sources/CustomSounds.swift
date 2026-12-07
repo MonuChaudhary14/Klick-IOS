@@ -98,7 +98,7 @@ enum CustomAudio {
     static let slotCount = 20
     static let maxKeyFrames = 44100
     static let targetPeak: Float = 0.40
-    private static let maxSourceSeconds: Double = 30
+    private static let maxSourceSeconds: Double = 3
 
     /// Decodes any AVAudioFile-readable file to mono 44.1 kHz Float32 samples.
     static func decodeMono(_ url: URL) throws -> [Float] {
