@@ -3,6 +3,8 @@
 *.swp
 *~
 Klick.app/
+dist/
+*.dmg
 
 # Per-user Xcode state (window layout, scheme selection)
 xcuserdata/
