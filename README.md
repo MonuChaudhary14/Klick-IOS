@@ -1,72 +1,158 @@
-# Klick ⌨️
+<div align="center">
 
-> Native macOS mechanical keyboard acoustic studio built with Swift, SwiftUI, AppKit, and CoreAudio.
+<img src="assets/icon.png" alt="Klick app icon" width="128" height="128" />
 
-Klick runs quietly in your Mac's menu bar and plays zero-lag, spatially panned mechanical switch sounds for every keystroke across all apps—complete with a 3-band EQ, 55 built-in switch profiles, custom sound mapping, and 7 colour themes.
+# Klick
 
-![Klick Studio — Light Theme](assets/screenshots/studio-main.png)
+### The mechanical keyboard sound studio for your Mac
 
----
+Every keystroke, in every app, sounds like a hand-tuned mechanical switch. Zero lag. Native. Lives in your menu bar.
 
-## 📸 Screenshots
+[![Latest Release](https://img.shields.io/github/v/release/MonuChaudhary14/Klick-IOS?style=for-the-badge&color=8B5CF6&label=Release)](https://github.com/MonuChaudhary14/Klick-IOS/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/MonuChaudhary14/Klick-IOS/total?style=for-the-badge&color=10B981)](https://github.com/MonuChaudhary14/Klick-IOS/releases)
+[![macOS 13+](https://img.shields.io/badge/macOS-13%2B-111111?style=for-the-badge&logo=apple&logoColor=white)](#-requirements)
+[![Swift 6](https://img.shields.io/badge/Swift-6.0-F05138?style=for-the-badge&logo=swift&logoColor=white)](https://swift.org)
+[![CI](https://img.shields.io/github/actions/workflow/status/MonuChaudhary14/Klick-IOS/ci.yml?style=for-the-badge&label=CI)](https://github.com/MonuChaudhary14/Klick-IOS/actions)
 
-| Dark Theme (`Plum`) | Theme Picker |
-| :---: | :---: |
-| ![Klick Studio Dark](assets/screenshots/studio-dark.png) | ![Klick Theme Picker](assets/screenshots/themes-popover.png) |
+<a href="https://github.com/MonuChaudhary14/Klick-IOS/releases/latest/download/Klick.dmg">
+  <img src="https://img.shields.io/badge/⬇%20Download%20Klick.dmg-Signed%20%26%20Notarized-8B5CF6?style=for-the-badge&labelColor=1F1F1F" alt="Download Klick.dmg" height="42" />
+</a>
 
-| Custom Sounds & Per-Key Mapping |
-| :---: |
-| ![Klick Custom Sounds](assets/screenshots/custom-sounds.png) |
+<br /><br />
+
+[Features](#-features) · [Switches](#-55-built-in-switches) · [Install](#-installation) · [Setup](#-first-launch) · [User Guide](#-user-guide) · [CLI](#-command-line-helper)
+
+<br />
+
+<img src="assets/screenshots/studio-main.png" alt="Klick Studio — Paper (light) theme" width="900" />
+
+</div>
 
 ---
 
 ## ✨ Features
 
-- **Global Keystroke Audio**: Zero-lag CoreAudio playback across every macOS app, supporting key-down, key-up, and modifier keys.
-- **55 Built-In Switch Profiles**:
-  - **Signature (14)**: Silent, Ivory Cream, Sacred Thock, Smoked Ink, Tidal Teal, Merino, Alabaster, Storm Bar, Classic '87, Cloud Dome, Azure Leaf, Cobalt Click, Cocoa Bump, Lo-Fi Tape.
-  - **Linear (14)**: Mochi, Slate, Dewdrop, Carbon, Satin, Ceramic, Caramel, Basalt, Emerald, Loom, Frost, Fern, Chopin, Matcha.
-  - **Tactile (9)**: Mahogany, Soda Pop, Shortbread, Granite, Lynx, Espresso, Nimbus, Cinder, Amber.
-  - **Clicky (10)**: Spark, Stiletto, Morse, Underwood, Clockwork, Beamspring, Songbird, Solenoid, Jade Click, Cyber '99.
-  - **Playful (8)**: Cabinet, Ripple, Chiptune, Xylophone, Airpop, Blaster, Mbira, Bamboo.
-- **Real-Time 3-Band EQ (Tone Control)**: Sculpt your sound with **Thock** (`240 Hz`), **Body** (`1.2 kHz`), and **Clack** (`3.8 kHz`) sliders, or pick instant presets (**Deep**, **Warm**, **Flat**, **Crisp**, **Bright**).
-- **Spatial Stereo & Key-Up**: Optional stereo panning based on each key's physical position on the keyboard, plus independent key-release sounds.
-- **Custom Sounds & Per-Key Mapping**: Import your own audio files to create custom switch profiles or assign unique sounds to individual keys using an interactive keyboard map.
-- **7 Colour Themes**: **Plum**, **Midnight**, **Forest**, **Ember**, **Graphite**, **Rose**, and **Paper** (light mode).
-- **Menu Bar Utility & Launch at Login**: Lives in the macOS menu bar (`⌨️ <Switch>`) with optional native Login Item support.
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⚡ Zero-lag global audio
+CoreAudio playback for every key-down, key-up and modifier, across every macOS app.
+
+</td>
+<td width="50%" valign="top">
+
+### 🎹 55 switch profiles
+Signature, Linear, Tactile, Clicky and Playful voices, each tuned and ready to go.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🎛️ Real-time 3-band EQ
+Sculpt **Thock** (240 Hz), **Body** (1.2 kHz) and **Clack** (3.8 kHz), or tap a preset: Deep, Warm, Flat, Crisp, Bright.
+
+</td>
+<td valign="top">
+
+### 🎧 Spatial stereo
+Keys pan left-to-right by their physical position on the keyboard. Optional key-release sounds, too.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🎵 Custom sounds and per-key mapping
+Import your own recordings as full switch profiles, or give individual keys their own sound on an interactive keyboard map.
+
+</td>
+<td valign="top">
+
+### 🎨 7 colour themes
+Plum, Midnight, Forest, Ember, Graphite, Rose, and Paper (light).
+
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+
+### 🪶 Lightweight menu bar utility
+No Dock icon, no clutter. Lives in your menu bar as `⌨️ <Switch>`, with native Launch at Login support.
+
+</td>
+</tr>
+</table>
 
 ---
 
-## ⬇️ Download & Installation
+## 📸 Screenshots
 
-### Requirements
-- **macOS 13 (Ventura)** or later
-- If building from source: **Xcode 16+** or **Swift 6.0+** toolchain
+<div align="center">
 
-### Option 1: Download Pre-built Release (Recommended)
-1. Go to the [GitHub Releases](https://github.com/MonuChaudhary14/Klick-IOS/releases) page and download the latest `Klick.dmg`.
-2. Open `Klick.dmg` and drag `Klick.app` into the **Applications** folder.
-3. Open **Klick** from `/Applications` or Spotlight. *(Signed and notarized with Apple Developer ID.)*
+| Dark theme (Plum) | Theme picker |
+| :---: | :---: |
+| <img src="assets/screenshots/studio-dark.png" alt="Klick Studio in the dark Plum theme" /> | <img src="assets/screenshots/themes-popover.png" alt="Klick theme picker" /> |
 
-### Option 2: Build from Source
-Clone the repository and compile a release binary with Swift Package Manager:
+**Custom sounds and per-key mapping**
+
+<img src="assets/screenshots/custom-sounds.png" alt="Klick custom sounds and per-key mapping" width="800" />
+
+</div>
+
+---
+
+## 🎹 55 Built-In Switches
+
+| Family | Count | Switches |
+| :--- | :---: | :--- |
+| ⭐ **Signature** | 14 | Silent · Ivory Cream · Sacred Thock · Smoked Ink · Tidal Teal · Merino · Alabaster · Storm Bar · Classic '87 · Cloud Dome · Azure Leaf · Cobalt Click · Cocoa Bump · Lo-Fi Tape |
+| 🧈 **Linear** | 14 | Mochi · Slate · Dewdrop · Carbon · Satin · Ceramic · Caramel · Basalt · Emerald · Loom · Frost · Fern · Chopin · Matcha |
+| 🪨 **Tactile** | 9 | Mahogany · Soda Pop · Shortbread · Granite · Lynx · Espresso · Nimbus · Cinder · Amber |
+| 🔔 **Clicky** | 10 | Spark · Stiletto · Morse · Underwood · Clockwork · Beamspring · Songbird · Solenoid · Jade Click · Cyber '99 |
+| 🎈 **Playful** | 8 | Cabinet · Ripple · Chiptune · Xylophone · Airpop · Blaster · Mbira · Bamboo |
+
+> [!TIP]
+> Want only your own per-key sounds? Pair them with the built-in **Silent** switch.
+
+---
+
+## ⬇️ Installation
+
+### 📋 Requirements
+
+| | |
+| :--- | :--- |
+| **OS** | macOS 13 Ventura or later |
+| **Build from source** | Xcode 16+ or a Swift 6.0+ toolchain |
+
+### Option 1: Download the app (recommended)
+
+1. Download the latest **[`Klick.dmg`](https://github.com/MonuChaudhary14/Klick-IOS/releases/latest)**.
+2. Open it and drag **Klick.app** into **Applications**.
+3. Launch **Klick** from Applications or Spotlight.
+
+> [!NOTE]
+> Klick is signed and notarized with an Apple Developer ID, so it opens without Gatekeeper warnings.
+
+### Option 2: Build from source
 
 ```bash
 git clone https://github.com/MonuChaudhary14/Klick-IOS.git
 cd Klick-IOS
 swift build -c release
-```
 
-Run Klick directly from the repository root (so it finds the bundled `sounds/` directory):
-
-```bash
+# Run from the repo root so Klick finds the bundled sounds/ folder
 ./.build/release/Klick
 ```
 
 <details>
-<summary>Optional: Package into <code>/Applications/Klick.app</code></summary>
+<summary><b>Optional: package it as <code>/Applications/Klick.app</code></b></summary>
 
-If you want a standalone `.app` bundle for Spotlight and `./bin/klick`:
+<br />
+
+A standalone `.app` bundle works with Spotlight and `./bin/klick`:
 
 ```bash
 mkdir -p /Applications/Klick.app/Contents/{MacOS,Resources}
@@ -80,66 +166,132 @@ codesign --force --deep --sign - /Applications/Klick.app
 
 ---
 
-## 🔐 First-Time Setup (Accessibility Permission)
+## 🔐 First Launch
 
-Because Klick plays sounds while you type in *any* application, macOS requires **Accessibility** permission to monitor global keystrokes:
+Klick plays sounds while you type in *any* app, so macOS needs you to grant **Accessibility** permission once.
 
-1. Click the **`⌨️`** icon in your macOS top menu bar to open the Klick Studio window.
-2. If you see the Accessibility banner at the top, click **Open Settings** (or go to **System Settings → Privacy & Security → Accessibility**).
-3. Enable the toggle next to **Klick**.
-4. Return to Klick and click **Verify**—you're ready to type!
+```
+⌨️ Menu bar icon  →  Open Settings  →  Enable "Klick"  →  Verify  →  Start typing 🎉
+```
+
+1. Click the **⌨️** icon in the menu bar to open Klick Studio.
+2. In the Accessibility banner, click **Open Settings** (or go to **System Settings → Privacy & Security → Accessibility**).
+3. Turn on the toggle next to **Klick**.
+4. Back in Klick, click **Verify**.
 
 ---
 
-## 📖 Full User Guide
+## 📖 User Guide
 
-### 1. Menu Bar Controls
-Klick runs as a lightweight menu bar utility without cluttering your Dock:
-- **Left-click** the `⌨️ <Switch>` menu bar item to show or hide the Klick Studio window.
-- **Right-click** the menu bar item for quick actions:
-  - **Open Klick Window** (`⌘O`)
-  - **Sound: Enabled / Muted** (`⌘M`)
-  - **Launch at Login: Enabled / Disabled** (`⌘L`)
-  - **Quit Klick** (`⌘Q`)
+<details open>
+<summary><b>🖱️ Menu bar controls</b></summary>
 
-### 2. Choosing & Testing Switches
-- **Category Tabs**: Filter switches by **All**, **Signature**, **Linear**, **Tactile**, **Clicky**, **Playful**, or **Custom**.
-- **Search**: Use the search bar at the top right of the switch grid to find a switch by name, feel, or description.
-- **Live Test Box**: Click the text field at the bottom (*"Type here to test mechanical acoustic feedback in real time..."*) to audition switches and EQ tweaks immediately.
+<br />
 
-### 3. Shaping Your Sound (Tone Control & Toggles)
-On the right panel:
-- **3-Band EQ**: Drag **Thock** (`240 Hz`), **Body** (`1.2 kHz`), and **Clack** (`3.8 kHz`) to boost or cut frequencies in real time, or click a preset (**Deep**, **Warm**, **Flat**, **Crisp**, **Bright**).
-- **Volume**: Adjust overall output level (`0%` – `100%`) or mute globally with the **Sound On** button in the top-right corner.
-- **Key-Up**: Toggle distinct key-release sounds on or off.
-- **Spatial**: Toggle stereo panning so left-side keys sound slightly left and right-side keys sound slightly right.
-- **Start at Login**: Toggle automatic launch when you log in to macOS.
+**Left-click** `⌨️ <Switch>` to show or hide Klick Studio. **Right-click** it for quick actions:
 
-### 4. Custom Sounds & Per-Key Mapping
-Click **Custom Sounds** in the bottom-right corner to open the Custom Sounds studio:
-- **Key Sounds Tab**:
-  1. Click keys on the interactive keyboard (or press physical keys on your keyboard) to select one or more keys.
-  2. Click **New Sound from File...** to import an audio file (trimmed/decoded up to 3 seconds), or pick an existing sound from **Use Existing**.
-  3. Toggle individual key sounds on/off, **Rename**, **Select Keys**, or **Delete** them in the list below.
-  4. Tip: Pair per-key sounds with the built-in **Silent** switch if you only want your custom key sounds to play.
-- **Custom Switches Tab**:
-  - Import your own recordings to build full switch profiles, which then appear under the **Custom** tab in the main studio.
+| Action | Shortcut |
+| :--- | :---: |
+| Open Klick Window | <kbd>⌘</kbd> <kbd>O</kbd> |
+| Sound: Enabled / Muted | <kbd>⌘</kbd> <kbd>M</kbd> |
+| Launch at Login: Enabled / Disabled | <kbd>⌘</kbd> <kbd>L</kbd> |
+| Quit Klick | <kbd>⌘</kbd> <kbd>Q</kbd> |
 
-### 5. Changing Themes
-Click the circular theme swatch button next to **Sound On** in the top-right bar to switch between **Plum**, **Midnight**, **Forest**, **Ember**, **Graphite**, **Rose**, and **Paper**.
+</details>
 
-### 6. CLI Helper & File Locations
-If `Klick.app` is installed at `/Applications/Klick.app` (or set via `KLICK_APP=/path/to/Klick.app`), you can manage it from the terminal:
+<details>
+<summary><b>🔍 Choosing and testing switches</b></summary>
+
+<br />
+
+- **Category tabs:** filter by All, Signature, Linear, Tactile, Clicky, Playful, or Custom.
+- **Search:** the search bar above the switch grid matches name, feel, or description.
+- **Live test box:** type in the field at the bottom to hear switch and EQ changes instantly.
+
+</details>
+
+<details>
+<summary><b>🎛️ Shaping your sound</b></summary>
+
+<br />
+
+| Control | What it does |
+| :--- | :--- |
+| **3-band EQ** | Boost or cut Thock (240 Hz), Body (1.2 kHz), and Clack (3.8 kHz), or pick Deep, Warm, Flat, Crisp, or Bright |
+| **Volume** | Output level from 0% to 100%; **Sound On** in the top-right mutes everything |
+| **Key-Up** | Distinct key-release sounds on or off |
+| **Spatial** | Stereo panning by key position (left keys sound left, right keys sound right) |
+| **Start at Login** | Launch Klick automatically when you log in |
+
+</details>
+
+<details>
+<summary><b>🎵 Custom sounds and per-key mapping</b></summary>
+
+<br />
+
+Click **Custom Sounds** in the bottom-right corner.
+
+**Key Sounds tab**
+1. Select one or more keys by clicking the on-screen keyboard or pressing physical keys.
+2. Click **New Sound from File…** to import audio (trimmed to 3 seconds), or choose from **Use Existing**.
+3. Toggle, **Rename**, **Select Keys**, or **Delete** sounds in the list below.
+
+**Custom Switches tab**
+- Import your own recordings to build full switch profiles. They appear under the **Custom** tab in the main studio.
+
+</details>
+
+<details>
+<summary><b>🎨 Changing themes</b></summary>
+
+<br />
+
+Click the round theme swatch next to **Sound On** and pick one of:
+
+🟣 Plum &nbsp;·&nbsp; 🌌 Midnight &nbsp;·&nbsp; 🌲 Forest &nbsp;·&nbsp; 🔥 Ember &nbsp;·&nbsp; ⚫ Graphite &nbsp;·&nbsp; 🌹 Rose &nbsp;·&nbsp; 📄 Paper
+
+</details>
+
+---
+
+## 💻 Command-Line Helper
+
+With `Klick.app` in `/Applications` (or pointed to by `KLICK_APP=/path/to/Klick.app`):
 
 ```bash
 ./bin/klick start     # Launch Klick in the menu bar
 ./bin/klick stop      # Stop Klick
 ./bin/klick restart   # Restart Klick
-./bin/klick status    # Check running status and print config.json
+./bin/klick status    # Show running status and print config.json
 ./bin/klick list      # List built-in switch IDs
 ```
 
-**Data & Logs**:
-- Configuration: `~/.klick/config.json`
-- Custom switches & per-key sounds: `~/.klick/custom/`
-- Runtime log: `/tmp/klick.log`
+### 📁 File locations
+
+| What | Where |
+| :--- | :--- |
+| Configuration | `~/.klick/config.json` |
+| Custom switches and per-key sounds | `~/.klick/custom/` |
+| Runtime log | `/tmp/klick.log` |
+
+---
+
+## 🛠️ Built With
+
+<p>
+  <img src="https://img.shields.io/badge/Swift-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift" />
+  <img src="https://img.shields.io/badge/SwiftUI-0A84FF?style=flat-square&logo=swift&logoColor=white" alt="SwiftUI" />
+  <img src="https://img.shields.io/badge/AppKit-555555?style=flat-square&logo=apple&logoColor=white" alt="AppKit" />
+  <img src="https://img.shields.io/badge/CoreAudio-111111?style=flat-square&logo=apple&logoColor=white" alt="CoreAudio" />
+</p>
+
+---
+
+<div align="center">
+
+Made with ⌨️ and a lot of clacking.
+
+If Klick makes your typing sound better, consider giving it a ⭐
+
+</div>
