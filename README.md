@@ -44,13 +44,9 @@ Klick runs quietly in your Mac's menu bar and plays zero-lag, spatially panned m
 - If building from source: **Xcode 16+** or **Swift 6.0+** toolchain
 
 ### Option 1: Download Pre-built Release (Recommended)
-1. Go to the [GitHub Releases](https://github.com/MonuChaudhary14/Klick-IOS/releases) page and download the latest `Klick.zip` (or `Klick.app`) release archive.
-2. Unzip the archive and drag `Klick.app` into your `/Applications` folder.
-3. Open **Klick** from `/Applications` or Spotlight.
-   > **Note on Gatekeeper**: If macOS warns that the app is from an unidentified developer, right-click `Klick.app` → **Open**, or run:
-   > ```bash
-   > xattr -cr /Applications/Klick.app
-   > ```
+1. Go to the [GitHub Releases](https://github.com/MonuChaudhary14/Klick-IOS/releases) page and download the latest `Klick.dmg`.
+2. Open `Klick.dmg` and drag `Klick.app` into the **Applications** folder.
+3. Open **Klick** from `/Applications` or Spotlight. *(Signed and notarized with Apple Developer ID.)*
 
 ### Option 2: Build from Source
 Clone the repository and compile a release binary with Swift Package Manager:
