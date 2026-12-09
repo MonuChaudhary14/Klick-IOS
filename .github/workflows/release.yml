@@ -75,6 +75,14 @@ jobs:
           chmod +x scripts/package-dmg.sh
           ./scripts/package-dmg.sh
 
+      - name: Save signed DMG as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Klick-${{ steps.meta.outputs.tag }}-signed-dmg
+          path: dist/Klick.dmg
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Notarize and staple Klick.dmg
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
