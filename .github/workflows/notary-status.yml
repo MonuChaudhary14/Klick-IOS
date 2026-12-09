@@ -1,0 +1,39 @@
+name: Notary Status
+
+on:
+  workflow_dispatch:
+    inputs:
+      submission_id:
+        description: 'Submission ID to inspect (optional; leave empty to list history only)'
+        required: false
+        default: ''
+
+jobs:
+  status:
+    name: Check notarization status
+    runs-on: macos-15
+    timeout-minutes: 10
+    env:
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+      SUBMISSION_ID: ${{ inputs.submission_id }}
+    steps:
+      - name: Submission history
+        run: |
+          xcrun notarytool history \
+            --apple-id "$APPLE_ID" \
+            --team-id "$APPLE_TEAM_ID" \
+            --password "$APPLE_APP_SPECIFIC_PASSWORD"
+
+      - name: Submission details and log
+        if: ${{ inputs.submission_id != '' }}
+        run: |
+          xcrun notarytool info "$SUBMISSION_ID" \
+            --apple-id "$APPLE_ID" \
+            --team-id "$APPLE_TEAM_ID" \
+            --password "$APPLE_APP_SPECIFIC_PASSWORD"
+          xcrun notarytool log "$SUBMISSION_ID" \
+            --apple-id "$APPLE_ID" \
+            --team-id "$APPLE_TEAM_ID" \
+            --password "$APPLE_APP_SPECIFIC_PASSWORD" || echo "No log available yet (submission still in progress)."
